@@ -28,6 +28,8 @@
 
 ---
 
+> **Harbour branch:** this branch ships the dark [Harbour](HARBOUR.md) theme as the default, a built-in Last.fm logger, and car-friendly defaults. See [HARBOUR.md](HARBOUR.md).
+
 Rockpod is a [Rockbox](https://www.rockbox.org) fork for iPod Classic (6th/7th gen, 2007-2014) and iPod Video (5th/5.5th gen, 2005-2006). This branch combines MFi digital audio output, a rewritten Cover Flow, an Apple2026 UI layer, dynamic album art colors support, and SSD-aware power management.
 
 Rockpod supports both HDD and iFlash-modded units. Both iPod models share the same 320x240 Apple2026 foundation, but this branch should still be treated as an experimental beta rather than a drop-in stable replacement. Apple2026 intentionally ships with dynamic colors off by default to preserve the neutral shell, and some UI surfaces such as Quick Settings, WPS return routing, and hold/lock behavior are still under active validation.

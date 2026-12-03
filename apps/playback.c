@@ -42,6 +42,7 @@
 #include "pcmbuf.h"
 #include "audio_thread.h"
 #include "playback.h"
+#include "scrobbler.h"
 #include "storage.h"
 #include "misc.h"
 #include "settings.h"
@@ -3213,6 +3214,7 @@ static void audio_stop_playback(void)
     filling = STATE_IDLE;
     cancel_cpu_boost();
     add_playbacklog(NULL); /* flush playback log */
+    scrobbler_flush();
 }
 
 /* Pause the playback of the current track
@@ -3241,6 +3243,8 @@ static void audio_on_pause(bool pause)
         /* Not in ff/rw mode - can actually change the audio state now */
         pcmbuf_pause(pause);
     }
+    if (pause)
+        scrobbler_flush();
 }
 
 /* Skip a certain number of tracks forwards or backwards

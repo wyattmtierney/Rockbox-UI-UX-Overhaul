@@ -1327,7 +1327,7 @@ const struct settings_list settings[] = {
 #endif
 #if CONFIG_CHARGING
     OFFON_SETTING(0, car_adapter_mode,
-                  LANG_CAR_ADAPTER_MODE, false, "car adapter mode", NULL),
+                  LANG_CAR_ADAPTER_MODE, true, "car adapter mode", NULL),
     INT_SETTING_NOWRAP(0, car_adapter_mode_delay, LANG_CAR_ADAPTER_MODE_DELAY,
                 5, "delay before resume", UNIT_SEC, 5, 30, 5,
                 NULL, NULL, NULL),
@@ -2523,6 +2523,7 @@ const struct settings_list settings[] = {
     ID2P(LANG_AUTO), ID2P(LANG_HEADPHONE), ID2P(LANG_LINEOUT)),
 #endif
     OFFON_SETTING(0, playback_log, LANG_LOGGING, false, "play log", NULL),
+    OFFON_SETTING(0, audioscrobbler, LANG_AUDIOSCROBBLER, true, "last.fm log", NULL),
 #if defined(HAVE_GENERAL_PURPOSE_LED)
     OFFON_SETTING(0, use_led_indicators, LANG_USE_LED_INDICATORS, false, "LED indicators", NULL),
 #endif

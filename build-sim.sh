@@ -92,6 +92,21 @@ sync_apple2026_theme_payload() {
         fi
     done
 
+    mkdir -p "$simroot/wps/Harbour" "$simroot/icons" "$simroot/themes"
+    for src in "$repowps/Harbour.sbs" "$repowps/Harbour.wps" "$repowps/Harbour"/*.bmp \
+               ../icons/HarbourIcons.bmp ../themes/Harbour/Harbour.cfg; do
+        [ -f "$src" ] || continue
+        case "$src" in
+            *.cfg) dst="$simroot/themes/$(basename "$src")" ;;
+            *Icons.bmp) dst="$simroot/icons/$(basename "$src")" ;;
+            *) dst="$simroot/wps/${src#"$repowps"/}" ;;
+        esac
+        if [ ! -f "$dst" ] || ! cmp -s "$src" "$dst"; then
+            cp "$src" "$dst"
+            copied=$((copied + 1))
+        fi
+    done
+
     if [ "$copied" -gt 0 ]; then
         echo "RockPod: [sync] Copied $copied Apple2026 theme payload file(s) to simulator runtime."
     else
@@ -152,20 +167,20 @@ write_sim_config() {
 
     mkdir -p "$simdisk/themes"
     cat > "$simdisk/config.cfg" <<'ROCKPOD_CFG'
-wps: /.rockbox/wps/Apple2026.wps
 fms: -
-sbs: /.rockbox/wps/Apple2026.sbs
+wps: /.rockbox/wps/Harbour.wps
+sbs: /.rockbox/wps/Harbour.sbs
 selector type: bar (color)
-foreground color: 000000
-background color: ffffff
-line selector start color: E5E5EA
-line selector end color: E5E5EA
-line selector text color: 000000
+foreground color: F2EFE9
+background color: 081018
+line selector start color: F2EFE9
+line selector end color: F2EFE9
+line selector text color: 081018
 list separator height: 1
-list separator color: C6C6C8
-font: /.rockbox/fonts/18-SFProText-Regular.fnt
+list separator color: 262D36
+font: /.rockbox/fonts/18-Inter-Regular.fnt
 statusbar: top
-iconset: /.rockbox/icons/Apple2026Icons.bmp
+iconset: /.rockbox/icons/HarbourIcons.bmp
 viewers iconset: -
 show icons: on
 ui viewport: -

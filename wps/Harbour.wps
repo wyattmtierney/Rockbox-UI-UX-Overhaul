@@ -1,0 +1,161 @@
+# Harbour WPS - Now Playing in the Harbour launcher style (dark, hero card).
+# 320x240 iPod Classic 6G/7G and iPod Video. Assets: tools/harbour_assets.py.
+#
+# Layout (absolute y):
+#   6-24    header: NOW PLAYING eyebrow (accent) | clock + battery
+#   30-166  hero card: 112px art | eyebrow, title, artist, album, modes, Last.fm
+#   176-194 progress row: elapsed | bar | remaining (volume replaces it)
+#   206-228 state row: play state + label | codec and bitrate
+
+%wd
+
+%Fl(2,22-SpaceGrotesk-Bold.fnt)
+%Fl(3,16-Inter-Regular.fnt)
+%Fl(4,14-Inter-Regular.fnt)
+%Fl(5,12-Inter-SemiBold.fnt)
+%Fl(6,16-InterH-SemiBold.fnt)
+%Fl(7,14-Inter-Medium.fnt)
+
+%xl(N,playerStatusLarge.bmp,0,0,4)
+%xl(A,holdSlider.bmp,0,0,2)
+%xl(B,batteryStatus.bmp,0,0,10)
+%xl(K,wpsArtCorners.bmp,0,0)
+%xl(C,check.bmp,0,0)
+%xl(E,pb.bmp,0,0)
+%xl(F,pb_backdrop.bmp,0,0)
+%xl(I,vb.bmp,0,0)
+%xl(J,vb_backdrop.bmp,0,0)
+
+# ---- Logic ----
+%?mh<%Vd(lock)|>
+%Vd(clock)
+%Vd(eyebrow)
+%Vd(album_art)
+%Vd(track_eyebrow)
+%Vd(title_line)
+%Vd(artist_line)
+%Vd(album_line)
+%Vd(modes_line)
+%?if(%St(last.fm log), =, on)<%?if(%px, >=, 50)<%Vd(lfm_done_icon)%Vd(lfm_done)|%Vd(lfm_wait)>>
+%?mv(1.2)<%Vd(volume_row)|%Vd(elapsed_time)%Vd(pb)%Vd(remain_time)>
+%Vd(state_icon)
+%Vd(state_label)
+%Vd(format_label)
+%?bs<%Vd(sleeptimer)>
+
+# ---- Viewports ----
+
+# Backdrop: ground with the hero card baked in.
+%V(0,0,-,-,-)%VB
+%x(WPSBackdrop,wpsBackdrop.bmp,0,0)
+
+%Vl(album_art,24,42,112,112,-)%VB
+%Vf(F2EFE9)
+%Vb(102028)
+%Cl(0,0,112,112,c,c)
+%?C<|%x(AlbumPlaceholder,albumPlaceholder.bmp,0,0)>
+%Cd%xd(K)
+
+%V(0,0,-,-,-)
+
+# Battery, top right.
+%V(-32,3,-,20,-)
+%Vb(081018)
+%?bp<%?bl<%xd(Bf)|%xd(Bf)|%xd(Bf)|%xd(Bg)|%xd(Bg)|%xd(Bg)|%xd(Bg)|%xd(Bh)|%xd(Bh)|%xd(Bh)|%xd(Bh)|%xd(Bh)|%xd(Bh)|%xd(Bi)|%xd(Bi)|%xd(Bi)|%xd(Bi)|%xd(Bi)|%xd(Bi)|%xd(Bi)|%xd(Bj)|%xd(Bj)>|%?bl<%xd(Ba)|%xd(Ba)|%xd(Ba)|%xd(Bb)|%xd(Bb)|%xd(Bb)|%xd(Bb)|%xd(Bc)|%xd(Bc)|%xd(Bc)|%xd(Bc)|%xd(Bc)|%xd(Bc)|%xd(Bd)|%xd(Bd)|%xd(Bd)|%xd(Bd)|%xd(Bd)|%xd(Bd)|%xd(Bd)|%xd(Be)|%xd(Be)>>
+
+%Vl(lock,206,8,9,12,-)
+%Vb(081018)
+%xd(Ab)
+
+%Vl(clock,214,4,72,20,6)
+%Vf(F2EFE9)
+%Vb(081018)
+%ar%?cf<%cH:%cM|%cl:%cM %cP>
+
+%Vl(eyebrow,16,8,180,15,5)
+%Vf(7FD6C8)
+%Vb(081018)
+%alNOW PLAYING
+
+%Vl(sleeptimer,120,8,80,15,5)
+%Vf(A3ACB8)
+%Vb(081018)
+%arSLEEP %bs
+
+# Hero card text column (x=148..296).
+%Vl(track_eyebrow,148,44,148,15,5)
+%Vf(7FD6C8)
+%Vb(102028)
+%alTRACK %pp OF %pe
+
+%Vl(title_line,148,60,148,29,2)
+%Vf(F2EFE9)
+%Vb(102028)
+%s%al%?it<%it|%fn>
+
+%Vl(artist_line,148,90,148,20,3)
+%Vf(F2EFE9)
+%Vb(102028)
+%s%al%?ia<%ia|%?iA<%iA|Unknown artist>>
+
+%Vl(album_line,148,110,148,18,4)
+%Vf(A3ACB8)
+%Vb(102028)
+%s%al%?id<%id|>
+
+%Vl(modes_line,148,131,148,15,5)
+%Vf(A3ACB8)
+%Vb(102028)
+%al%?ps<SHUFFLE  |>%?mm<|REPEAT ALL|REPEAT ONE|SHUFFLE ALL|REPEAT A-B>
+
+%Vl(lfm_done_icon,148,149,10,9,-)
+%Vb(102028)
+%xd(C)
+
+%Vl(lfm_done,161,147,135,15,5)
+%Vf(7FD6C8)
+%Vb(102028)
+%alSCROBBLED
+
+%Vl(lfm_wait,148,147,148,15,5)
+%Vf(A3ACB8)
+%Vb(102028)
+%alSCROBBLES AT 50%%
+
+# Progress row.
+%Vl(elapsed_time,16,177,48,18,4)
+%Vf(A3ACB8)
+%Vb(081018)
+%al%pc
+
+%Vl(pb,64,184,192,4,-)
+%Vf(7FD6C8)
+%Vb(262D36)
+%pb(0,0,192,4,image,E,backdrop,F)
+
+%Vl(remain_time,256,177,48,18,4)
+%Vf(A3ACB8)
+%Vb(081018)
+%ar-%pr
+
+%Vl(volume_row,16,177,288,18,4)
+%Vf(A3ACB8)
+%Vb(081018)
+%alVol
+%pv(48,7,192,4,image,I,backdrop,J)
+%ar%pv
+
+# State row.
+%Vl(state_icon,16,206,20,20,-)
+%Vb(081018)
+%?mp<%xd(Na)|%xd(Nc)|%xd(Nb)|%xd(Nd)|%xd(Nd)>
+
+%Vl(state_label,42,207,120,20,6)
+%Vf(F2EFE9)
+%Vb(081018)
+%al%?mp<Stopped|Playing|Paused|Seeking|Seeking>
+
+%Vl(format_label,160,209,144,15,5)
+%Vf(A3ACB8)
+%Vb(081018)
+%ar%fc · %?fv<~|>%fb KBPS

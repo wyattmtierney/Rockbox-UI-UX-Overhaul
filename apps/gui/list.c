@@ -48,9 +48,19 @@
 int apple2026_dense_font_id = -1;
 void apple2026_ensure_dense_font(void)
 {
+    static bool loaded_harbour;
+    bool harbour = harbour_theme_selected();
+    if (apple2026_dense_font_id >= 0 && loaded_harbour != harbour)
+    {
+        font_unload(apple2026_dense_font_id);
+        apple2026_dense_font_id = -1;
+    }
     if (apple2026_dense_font_id < 0)
-        apple2026_dense_font_id =
-            font_load(FONT_DIR "/16-SFProText-Regular.fnt");
+    {
+        apple2026_dense_font_id = font_load(harbour ?
+            FONT_DIR "/16-Inter-Regular.fnt" : FONT_DIR "/16-SFProText-Regular.fnt");
+        loaded_harbour = harbour;
+    }
 }
 #endif
 

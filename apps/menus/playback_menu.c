@@ -181,6 +181,7 @@ MENUITEM_SETTING(album_art, &global_settings.album_art, NULL);
 #endif
 
 MENUITEM_SETTING(playback_log, &global_settings.playback_log, NULL);
+MENUITEM_SETTING(audioscrobbler, &global_settings.audioscrobbler, NULL);
 
 MAKE_MENU(playback_settings,ID2P(LANG_PLAYBACK),0,
           Icon_Playback_menu,
@@ -215,6 +216,7 @@ MAKE_MENU(playback_settings,ID2P(LANG_PLAYBACK),0,
 #ifdef HAVE_ALBUMART
           ,&album_art
 #endif
+        ,&audioscrobbler
         ,&playback_log
          );
 

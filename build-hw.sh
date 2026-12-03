@@ -64,6 +64,13 @@ stage_repo_theme_payload_for_zip() {
     cp "$repowps/Apple2026.wps" "$tempdir/.rockbox/wps/"
     cp "$repowps/Apple2026"/*.bmp "$tempdir/.rockbox/wps/Apple2026/"
     echo "RockPod: staged Apple2026 theme payload for rockbox.zip."
+
+    mkdir -p "$tempdir/.rockbox/wps/Harbour" "$tempdir/.rockbox/icons" "$tempdir/.rockbox/themes"
+    cp "$repowps/Harbour.sbs" "$repowps/Harbour.wps" "$tempdir/.rockbox/wps/"
+    cp "$repowps/Harbour"/*.bmp "$tempdir/.rockbox/wps/Harbour/"
+    cp ../icons/HarbourIcons.bmp ../icons/Apple2026Icons.bmp "$tempdir/.rockbox/icons/"
+    cp ../themes/Harbour/Harbour.cfg "$tempdir/.rockbox/themes/"
+    echo "RockPod: staged Harbour theme payload for rockbox.zip."
 }
 
 prepare_core_generated_headers() {
@@ -192,20 +199,20 @@ if [ -f rockbox.zip ]; then
     mkdir -p "$TMPDIR_CFG/.rockbox"
     mkdir -p "$TMPDIR_CFG/.rockbox/themes"
     cat > "$TMPDIR_CFG/.rockbox/config.cfg" <<'ROCKPOD_CFG'
-wps: /.rockbox/wps/Apple2026.wps
 fms: -
-sbs: /.rockbox/wps/Apple2026.sbs
+wps: /.rockbox/wps/Harbour.wps
+sbs: /.rockbox/wps/Harbour.sbs
 selector type: bar (color)
-foreground color: 000000
-background color: ffffff
-line selector start color: E5E5EA
-line selector end color: E5E5EA
-line selector text color: 000000
+foreground color: F2EFE9
+background color: 081018
+line selector start color: F2EFE9
+line selector end color: F2EFE9
+line selector text color: 081018
 list separator height: 1
-list separator color: C6C6C8
-font: /.rockbox/fonts/18-SFProText-Regular.fnt
+list separator color: 262D36
+font: /.rockbox/fonts/18-Inter-Regular.fnt
 statusbar: top
-iconset: /.rockbox/icons/Apple2026Icons.bmp
+iconset: /.rockbox/icons/HarbourIcons.bmp
 viewers iconset: -
 show icons: on
 ui viewport: -
@@ -262,6 +269,8 @@ ROCKPOD_THEME
     zip -q -u "$OLDPWD/rockbox.zip" ".rockbox/wps/Apple2026.sbs"
     zip -q -u "$OLDPWD/rockbox.zip" ".rockbox/wps/Apple2026.wps"
     zip -q -u -r "$OLDPWD/rockbox.zip" ".rockbox/wps/Apple2026"
+    zip -q -u "$OLDPWD/rockbox.zip" ".rockbox/wps/Harbour.sbs" ".rockbox/wps/Harbour.wps" ".rockbox/themes/Harbour.cfg"
+    zip -q -u -r "$OLDPWD/rockbox.zip" ".rockbox/wps/Harbour" ".rockbox/icons"
     cd "$OLDPWD" || exit 1
     rm -rf "$TMPDIR_CFG"
     echo "RockPod: config.cfg injected."

@@ -6315,3 +6315,29 @@ Next:
   - explicit `WPS Hotkey = View Playlist` override still opening Playlist
 - if the visual flicker is still reproducible outside the old playlist-viewer
   path, audit WPS restore/theme teardown separately as a second bug.
+
+## 2026-12-03 (Harbour theme, core Last.fm logger, mainline fixes)
+
+Branch `harbour`, based on `apple2026-upstream-merge`. Full write-up in `HARBOUR.md`.
+
+Changed:
+- `apps/apple2026_shell.[ch]`: shell families (Apple2026, Harbour); `A26_*` tokens resolve per family; skin match accepts the bare names `global_settings.wps_file`/`sbs_file` actually store (the old full-path compare never matched, so Apple2026 runtime paths were dormant).
+- `apps/gui/line.c`: Harbour list focus is an inset rounded cream pill.
+- `apps/gui/list.c`: dense list font follows the active family (Inter for Harbour).
+- `apps/main.c`: theme self-heal reloads the active family's cfg.
+- `apps/scrobbler.[ch]` (new): writes `/.scrobbler.log` on track finish (Last.fm rule: >30 s, half or 4 min); flushed on pause, stop, USB and shutdown. Setting `last.fm log`, default on, in Playback Settings.
+- `apps/misc.c`: USB/shutdown flush also flushes the playback log buffer and scrobbler.
+- `apps/gui/usb_screen.c`: include fixed so the Apple2026 USB labels compile in; shows plays waiting for Last.fm.
+- `apps/settings_list.c`: car adapter mode defaults on.
+- `wps/Harbour.wps`, `wps/Harbour.sbs`, `wps/Harbour/*.bmp`, `icons/HarbourIcons.bmp`, `themes/Harbour/Harbour.cfg`, Inter and Space Grotesk fonts.
+- `tools/harbour_assets.py` (asset generator), `tools/harbour_scrobble_upload.py` (Mac uploader).
+- `build-sim.sh`, `build-hw.sh`: stage Harbour payload; default config is Harbour.
+- Cherry-picked 13 Rockbox mainline fixes (list in `HARBOUR.md`).
+
+Verified:
+- Simulator build (Linux) and headless screenshots of root, lists, Now Playing, mini-player, Quick Settings, context menu.
+- `.scrobbler.log` written by the simulator after a finished track; uploader `--dry-run` parses it.
+
+Next:
+- Hardware test on the iPod: list pill redraw while scrolling, USB screen count, Quick Settings now that the runtime check matches.
+- Re-check Apple2026 on hardware too: its runtime-gated paths are now live.

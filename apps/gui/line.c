@@ -32,6 +32,7 @@
 #include "settings.h"
 #include "debug.h"
 #include "viewport.h"
+#include "apple2026_shell.h"
 #ifdef HAVE_LCD_COLOR
 #include "skin_engine/skin_albumart_color.h"
 #endif
@@ -338,6 +339,16 @@ static void style_line(struct screen *display,
         style &= ~STYLE_COLORED;
     }
 
+#if ROCKPOD_APPLE2026_IPOD
+    bool harbour_pill = harbour_theme_selected() && display->depth >= 16 &&
+        (style & (STYLE_INVERT|STYLE_COLORBAR|STYLE_GRADIENT)) &&
+        width - x > 4 * HB_FOCUS_INSET;
+    if (harbour_pill)
+    {
+        x += HB_FOCUS_INSET;
+        width -= HB_FOCUS_INSET;
+    }
+#endif
     switch (style & _STYLE_DECO_MASK)
     {
 #ifdef HAVE_LCD_COLOR
@@ -368,32 +379,30 @@ static void style_line(struct screen *display,
     }
 
 #if ROCKPOD_APPLE2026_IPOD
-    if ((style & _STYLE_DECO_MASK) == STYLE_COLORBAR ||
-        (style & _STYLE_DECO_MASK) == STYLE_INVERT ||
-        (style & _STYLE_DECO_MASK) == STYLE_GRADIENT)
+    if (harbour_pill)
     {
-        /* r=4 quarter-circle mask: erase outer pixels to round the bar.
-         * Row offsets from corner: {row, pixels_to_erase}
-         *   0 -> 4,  1 -> 2,  2 -> 1,  3 -> 1   */
-        static const unsigned char corner_r4[] = { 4, 2, 1, 1 };
+        /* Pixels to erase per row from each corner for a radius-7 mask. */
+        static const unsigned char corner[] = { 4, 3, 2, 1 };
         int bx = x;
         int bw = width - x;
         int by = y;
         int bh = bar_height;
-        unsigned bg = display->get_background();
 
         display->set_drawmode(DRMODE_FG);
-        display->set_foreground(bg);
+        display->set_foreground(display->get_background());
+        if (bh > 6)
+        {
+            display->hline(bx, bx + bw - 1, y);
+            display->hline(bx, bx + bw - 1, y + bar_height - 1);
+            by += 1;
+            bh -= 2;
+        }
         for (int r = 0; r < 4; r++)
         {
-            int n = corner_r4[r];
-            /* top-left */
+            int n = corner[r];
             display->fillrect(bx, by + r, n, 1);
-            /* top-right */
             display->fillrect(bx + bw - n, by + r, n, 1);
-            /* bottom-left */
             display->fillrect(bx, by + bh - 1 - r, n, 1);
-            /* bottom-right */
             display->fillrect(bx + bw - n, by + bh - 1 - r, n, 1);
         }
     }

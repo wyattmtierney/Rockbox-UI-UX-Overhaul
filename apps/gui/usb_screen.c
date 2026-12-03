@@ -42,9 +42,8 @@
 #include "playlist.h"
 #include "misc.h"
 #include "icons.h"
-#ifdef ROCKPOD_APPLE2026_IPOD
 #include "apple2026_shell.h"
-#endif
+#include "scrobbler.h"
 
 #include "bitmaps/usblogo.h"
 
@@ -206,6 +205,11 @@ static void usb_screen_fix_viewports(struct screen *screen,
 #endif
 }
 
+#if ROCKPOD_APPLE2026_IPOD
+/* Counted before the host takes the disk; files can't be read after the ack. */
+static int usb_scrobble_count;
+#endif
+
 static void usb_screens_draw(struct usb_screen_vps_t *usb_screen_vps_ar)
 {
     struct viewport *last_vp;
@@ -243,7 +247,7 @@ static void usb_screens_draw(struct usb_screen_vps_t *usb_screen_vps_ar)
                 label_vp.y = label_y;
                 label_vp.height = char_h;
                 label_vp.flags |= VP_FLAG_ALIGN_CENTER;
-                screen->set_foreground(LCD_RGBPACK(0x00, 0x00, 0x00));
+                screen->set_foreground(A26_TEXT_PRIMARY);
                 screen->set_viewport(&label_vp);
                 screen->puts_scroll(0, 0, "Connected");
 
@@ -251,9 +255,20 @@ static void usb_screens_draw(struct usb_screen_vps_t *usb_screen_vps_ar)
                 hint_vp.y = label_y + char_h + 4;
                 hint_vp.height = char_h;
                 hint_vp.flags |= VP_FLAG_ALIGN_CENTER;
-                screen->set_foreground(LCD_RGBPACK(0x8E, 0x8E, 0x93));
+                screen->set_foreground(A26_TEXT_SECONDARY);
                 screen->set_viewport(&hint_vp);
                 screen->puts_scroll(0, 0, "Eject before disconnecting");
+
+                int plays = usb_scrobble_count;
+                if (plays > 0)
+                {
+                    struct viewport lfm_vp = hint_vp;
+                    lfm_vp.y = hint_vp.y + char_h + 4;
+                    screen->set_foreground(A26_ACCENT);
+                    screen->set_viewport(&lfm_vp);
+                    screen->putsf(0, 0, "%d %s ready for Last.fm", plays,
+                                  plays == 1 ? "play" : "plays");
+                }
                 screen->set_viewport(parent);
             }
 #endif
@@ -318,6 +333,11 @@ void gui_usb_screen_run(bool early_usb, intptr_t seqnum)
     /* update the UI before disabling fonts, this maximizes the propability
      * that font cache lookups succeed during USB */
     send_event(GUI_EVENT_ACTIONUPDATE, NULL);
+#endif
+
+#if ROCKPOD_APPLE2026_IPOD
+    usb_scrobble_count = (!early_usb && global_settings.audioscrobbler) ?
+                         scrobbler_pending_count() : 0;
 #endif
 
     if(!early_usb)

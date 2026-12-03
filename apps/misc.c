@@ -26,6 +26,7 @@
 #include "string-extra.h"
 #include "config.h"
 #include "misc.h"
+#include "scrobbler.h"
 #include "system.h"
 #include "lcd.h"
 #include "language.h" /* is_lang_rtl() */
@@ -341,6 +342,8 @@ bool settings_parseline(char* line, char** name, char** value)
 
 static void system_flush(void)
 {
+    add_playbacklog(NULL);
+    scrobbler_flush();
     playlist_shutdown();
     tree_flush();
     open_plugin_cache_flush();

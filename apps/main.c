@@ -79,6 +79,7 @@
 #include "logdiskf.h"
 #include "bootdata.h"
 #include "apple2026_shell.h"
+#include "scrobbler.h"
 #if defined(HAVE_DEVICEDATA)
 #include "devicedata.h"
 #endif
@@ -202,6 +203,7 @@ int main(void)
 
 #if !defined(BOOTLOADER)
     allocate_playback_log();
+    scrobbler_init();
     if (!file_exists(ROCKBOX_DIR"/playername.txt"))
     {
         int fd = open(ROCKBOX_DIR"/playername.txt", O_CREAT|O_WRONLY|O_TRUNC, 0666);
@@ -277,7 +279,8 @@ static void apple2026_maybe_self_heal_theme_state(void)
     if (apple2026_version_stamp_matches())
         return;
 
-    if (settings_load_config(THEME_DIR "/Apple2026.cfg", true))
+    if (settings_load_config(harbour_theme_selected() ? THEME_DIR "/Harbour.cfg"
+                                                      : THEME_DIR "/Apple2026.cfg", true))
         apple2026_write_version_stamp();
 }
 #endif
