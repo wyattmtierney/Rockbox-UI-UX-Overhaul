@@ -4,6 +4,7 @@
 Usage:
   python3 tools/harbour_scrobble_upload.py                 # finds /Volumes/IPOD
   python3 tools/harbour_scrobble_upload.py --log PATH --dry-run
+  python3 tools/harbour_scrobble_upload.py --auto          # quiet, for launchd (see harbour_scrobble_install.sh)
 
 First run asks for a Last.fm API key and secret (https://www.last.fm/api/account/create)
 and your Last.fm login, then stores only the session key in
@@ -13,11 +14,13 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import fcntl
 import getpass
 import hashlib
 import json
 import os
 import shutil
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -26,6 +29,8 @@ from pathlib import Path
 
 API = "https://ws.audioscrobbler.com/2.0/"
 CONFIG = Path.home() / ".config" / "harbour-scrobbler.json"
+STATE = Path.home() / ".config" / "harbour-scrobbler-state.json"
+LOCK = Path.home() / ".config" / "harbour-scrobbler.lock"
 ARCHIVE = Path.home() / "Music" / "iPod scrobbles"
 BATCH = 50
 MAX_AGE = dt.timedelta(days=14)  # Last.fm ignores older scrobbles.
@@ -103,13 +108,38 @@ def batch_params(batch, cfg):
     return p
 
 
-def find_log(arg):
+def entry_key(e) -> str:
+    raw = f"{e['timestamp']}|{e['artist']}|{e['track']}"
+    return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
+
+
+def load_sent() -> set:
+    try:
+        return set(json.loads(STATE.read_text()).get("sent", []))
+    except (OSError, ValueError):
+        return set()
+
+
+def save_sent(sent: set):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    STATE.write_text(json.dumps({"sent": sorted(sent)}))
+
+
+def notify(message: str):
+    if sys.platform == "darwin":
+        script = f'display notification {json.dumps(message)} with title "Last.fm"'
+        subprocess.run(["osascript", "-e", script], check=False)
+
+
+def find_log(arg, auto=False):
     if arg:
         return Path(arg)
     for vol in DEFAULT_VOLUMES:
         p = Path(vol) / ".scrobbler.log"
         if p.exists():
             return p
+    if auto:
+        return None
     sys.exit("No iPod found. Plug it in, or pass --log /path/to/.scrobbler.log")
 
 
@@ -118,36 +148,77 @@ def main():
     ap.add_argument("--log")
     ap.add_argument("--dry-run", action="store_true", help="parse and report, upload nothing")
     ap.add_argument("--keep", action="store_true", help="leave the log on the iPod after upload")
+    ap.add_argument("--auto", action="store_true",
+                    help="run unattended: no prompts, macOS notifications, silent when no iPod")
     args = ap.parse_args()
 
-    log = find_log(args.log)
+    if args.auto:
+        time.sleep(3)  # launchd fires as the volume mounts; give it a moment.
+    log = find_log(args.log, args.auto)
+    if log is None:
+        return
+
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    lock = open(LOCK, "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        return  # another run is already handling this mount
+
     tz, entries = parse_log(log.read_text(encoding="utf-8", errors="replace"))
+    sent = load_sent()
     now = time.time()
     fresh = [e for e in entries if now - e["timestamp"] <= MAX_AGE.total_seconds()]
     stale = len(entries) - len(fresh)
-    print(f"{len(entries)} plays in {log} (clock: {tz}). {len(fresh)} can go to Last.fm"
-          + (f", {stale} are older than 14 days and will be skipped." if stale else "."))
-    if args.dry_run or not fresh:
-        for e in fresh[:10]:
+    todo = [e for e in fresh if entry_key(e) not in sent]
+    print(f"{len(entries)} plays in {log} (clock: {tz}). {len(todo)} to send"
+          + (f", {stale} older than 14 days skipped" if stale else "")
+          + (f", {len(fresh) - len(todo)} already sent" if len(todo) != len(fresh) else "") + ".")
+    if not entries:
+        return
+    if args.dry_run:
+        for e in todo[:10]:
             when = dt.datetime.fromtimestamp(e["timestamp"]).strftime("%b %d %H:%M")
             print(f"  {when}  {e['artist']} - {e['track']}")
         return
 
-    cfg = load_config()
     accepted = ignored = 0
-    for i in range(0, len(fresh), BATCH):
-        body = call(batch_params(fresh[i:i + BATCH], cfg), cfg["secret"])
-        attr = body.get("scrobbles", {}).get("@attr", {})
-        accepted += int(attr.get("accepted", 0))
-        ignored += int(attr.get("ignored", 0))
-    print(f"Sent {accepted} scrobbles to {cfg.get('user', 'Last.fm')}" + (f", {ignored} ignored." if ignored else "."))
+    if todo:
+        if args.auto and not CONFIG.exists():
+            notify("Run the Harbour uploader once in Terminal to sign in. Plays stay on the iPod.")
+            return
+        cfg = load_config()
+        try:
+            for i in range(0, len(todo), BATCH):
+                batch = todo[i:i + BATCH]
+                body = call(batch_params(batch, cfg), cfg["secret"])
+                attr = body.get("scrobbles", {}).get("@attr", {})
+                accepted += int(attr.get("accepted", 0))
+                ignored += int(attr.get("ignored", 0))
+                sent.update(entry_key(e) for e in batch)
+                save_sent(sent)
+        except (OSError, RuntimeError) as err:
+            if accepted:
+                notify(f"Sent {accepted} plays. The rest will go next time you plug in.")
+            elif args.auto:
+                notify("Couldn't reach Last.fm. Plays stay on the iPod and go next time.")
+            if not args.auto:
+                raise
+            print(f"Upload stopped: {err}")
+            return
+        print(f"Sent {accepted} scrobbles to {cfg.get('user', 'Last.fm')}"
+              + (f", {ignored} ignored." if ignored else "."))
 
     ARCHIVE.mkdir(parents=True, exist_ok=True)
     stamp = dt.datetime.now().strftime("%Y-%m-%d-%H%M")
     shutil.copy2(log, ARCHIVE / f"scrobbler-{stamp}.log")
     if not args.keep:
         log.unlink()
+        save_sent(set())
         print(f"Archived to {ARCHIVE} and cleared the iPod log.")
+    if accepted:
+        notify(f"Sent {accepted} {'play' if accepted == 1 else 'plays'} from the iPod"
+               + (f" ({ignored} ignored)." if ignored else "."))
 
 
 if __name__ == "__main__":

@@ -39,14 +39,23 @@ Rockpod now writes `/.scrobbler.log` itself (`apps/scrobbler.c`), in the standar
 - Toggle: **Settings › Playback Settings › Last.fm Logger** (on by default).
 - The iPod's clock should be set to local time. The log says `#TZ/UNKNOWN`, which is what uploaders expect for that.
 
-To upload from the Mac, plug the iPod in and run:
+### Uploading from the Mac
+
+Install once and uploads happen on their own every time the iPod mounts:
 
 ```sh
-python3 tools/harbour_scrobble_upload.py            # finds /Volumes/IPOD
-python3 tools/harbour_scrobble_upload.py --dry-run  # see what would be sent
+sh tools/harbour_scrobble_install.sh             # installs a launchd agent and signs you in
+sh tools/harbour_scrobble_install.sh --uninstall
 ```
 
-The first run asks for a Last.fm API key and secret (create one at last.fm/api/account/create) and your login, and stores only a session key in `~/.config/harbour-scrobbler.json`. After a successful upload the log is archived to `~/Music/iPod scrobbles/` and cleared from the iPod. Plays older than 14 days are reported and skipped, since Last.fm drops them anyway.
+The first run asks for a Last.fm API key and secret (create one at last.fm/api/account/create) and your login, and stores only a session key in `~/.config/harbour-scrobbler.json`. From then on, plugging in the iPod sends its plays, shows a notification ("Sent 12 plays from the iPod"), archives the log to `~/Music/iPod scrobbles/` and clears it from the iPod.
+
+- No internet: the plays stay on the iPod and go next time.
+- Interrupted mid-upload: what already went through is remembered, so nothing is sent twice.
+- Plays older than 14 days are skipped, since Last.fm drops them anyway.
+- If macOS asks whether `python3` may access files on a removable volume, allow it. Log: `~/Library/Logs/harbour-scrobbler.log`.
+
+To run it by hand instead: `python3 tools/harbour_scrobble_upload.py` (add `--dry-run` to preview).
 
 Don't also run the old Last.fm Scrobbler plugin's export: it appends to the same file and would double-count.
 

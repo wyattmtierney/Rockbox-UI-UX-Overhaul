@@ -96,12 +96,12 @@
 %Vl(artist_line,148,90,148,20,3)
 %Vf(F2EFE9)
 %Vb(102028)
-%s%al%?ia<%ia|%?iA<%iA|Unknown artist>>
+%al%?ia<%ia|%?iA<%iA|Unknown artist>>
 
 %Vl(album_line,148,110,148,18,4)
 %Vf(A3ACB8)
 %Vb(102028)
-%s%al%?id<%id|>
+%al%?id<%id|>
 
 %Vl(modes_line,148,131,148,15,5)
 %Vf(A3ACB8)

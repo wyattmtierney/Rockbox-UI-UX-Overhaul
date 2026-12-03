@@ -6353,3 +6353,12 @@ Changed:
 - `tools/harbour_assets.py`: `usbBackdrop.bmp`.
 
 Verified: simulator screenshots of the Harbour and Apple2026 USB screens (via a temporary local hook that calls `gui_usb_screen_run`; the simulator's own USB toggle never finishes its acks, on this branch or the baseline).
+
+## 2026-12-03 (Auto-upload on mount, calmer Now Playing)
+
+Changed:
+- `tools/harbour_scrobble_upload.py`: `--auto` mode (waits for the mount, no prompts, macOS notifications, silent with no iPod), a lock so overlapping mounts don't double-run, and a sent-entries state file so an interrupted upload resumes without duplicates.
+- `tools/harbour_scrobble_install.sh` (new): installs a `StartOnMount` launchd agent and runs the one-time Last.fm sign-in; `--uninstall` removes it.
+- `wps/Harbour.wps`: only the title scrolls; artist and album clip.
+
+Verified: uploader against a local mock Last.fm (120 plays, failure on the third batch, then resume sent the remaining 20 and cleared the log); simulator screenshot of Now Playing. The launchd agent itself needs a Mac to test.
