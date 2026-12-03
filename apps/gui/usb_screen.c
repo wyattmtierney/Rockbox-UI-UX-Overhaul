@@ -232,6 +232,24 @@ static void usb_screens_draw(struct usb_screen_vps_t *usb_screen_vps_ar)
         screen->clear_viewport();
         screen->backlight_on();
 
+#if ROCKPOD_APPLE2026_IPOD
+        /* Harbour's SBS draws this screen; core only fills the Last.fm line. */
+        if (i == SCREEN_MAIN && harbour_theme_selected() && screen->depth >= 16)
+        {
+            int plays = usb_scrobble_count;
+            if (!global_settings.audioscrobbler)
+                screen->puts(0, 0, "Last.fm logging is off");
+            else if (plays > 0)
+                screen->putsf(0, 0, "%d %s ready for Last.fm", plays,
+                              plays == 1 ? "play" : "plays");
+            else
+                screen->puts(0, 0, "No new plays for Last.fm");
+            screen->set_viewport(last_vp);
+            screen->update_viewport();
+            continue;
+        }
+#endif
+
         screen->set_viewport(logo);
         screen->bmp(logos[i], 0, 0);
         if (i == SCREEN_MAIN)
@@ -241,33 +259,33 @@ static void usb_screens_draw(struct usb_screen_vps_t *usb_screen_vps_ar)
              * below logo in clean Apple-style treatment. */
             if (screen->depth >= 16)
             {
-                int char_h = font_get(logo->font)->height;
-                int label_y = logo->y + logo->height + 8;
-                struct viewport label_vp = *parent;
-                label_vp.y = label_y;
-                label_vp.height = char_h;
-                label_vp.flags |= VP_FLAG_ALIGN_CENTER;
-                screen->set_foreground(A26_TEXT_PRIMARY);
-                screen->set_viewport(&label_vp);
-                screen->puts_scroll(0, 0, "Connected");
-
-                struct viewport hint_vp = *parent;
-                hint_vp.y = label_y + char_h + 4;
-                hint_vp.height = char_h;
-                hint_vp.flags |= VP_FLAG_ALIGN_CENTER;
-                screen->set_foreground(A26_TEXT_SECONDARY);
-                screen->set_viewport(&hint_vp);
-                screen->puts_scroll(0, 0, "Eject before disconnecting");
-
+                const char *labels[3];
+                unsigned colors[3] = { A26_TEXT_PRIMARY, A26_TEXT_SECONDARY, A26_ACCENT };
+                static char plays_str[48];
+                plays_str[0] = '\0';
                 int plays = usb_scrobble_count;
                 if (plays > 0)
+                    snprintf(plays_str, sizeof(plays_str), "%d %s ready for Last.fm",
+                             plays, plays == 1 ? "play" : "plays");
+                labels[0] = "Connected";
+                labels[1] = "Eject before disconnecting";
+                labels[2] = plays_str;
+
+                int char_h = font_get(logo->font)->height;
+                int y = logo->y + logo->height + 8;
+                int bottom = parent->y + parent->height;
+                for (int l = 0; l < 3 && labels[l][0]; l++, y += char_h + 4)
                 {
-                    struct viewport lfm_vp = hint_vp;
-                    lfm_vp.y = hint_vp.y + char_h + 4;
-                    screen->set_foreground(A26_ACCENT);
-                    screen->set_viewport(&lfm_vp);
-                    screen->putsf(0, 0, "%d %s ready for Last.fm", plays,
-                                  plays == 1 ? "play" : "plays");
+                    /* Skip lines that would leave the parent viewport. */
+                    if (y + char_h > bottom)
+                        break;
+                    struct viewport label_vp = *parent;
+                    label_vp.y = y;
+                    label_vp.height = char_h;
+                    label_vp.flags |= VP_FLAG_ALIGN_CENTER;
+                    screen->set_viewport(&label_vp);
+                    screen->set_foreground(colors[l]);
+                    screen->puts_scroll(0, 0, labels[l]);
                 }
                 screen->set_viewport(parent);
             }

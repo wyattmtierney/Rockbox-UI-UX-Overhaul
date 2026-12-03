@@ -30,6 +30,7 @@ CARD = (12, 30, 296, 136, 16)        # x, y, w, h, radius on the WPS
 ART = (24, 42, 112, 12)               # x, y, size, radius on the WPS
 MINI_CARD = (8, 2, 304, 46, 14)       # inside the 320x50 mini-player strip
 MINI_ART = (16, 7, 32, 8)             # absolute x, y offset in strip, size, radius
+USB_CARD = (12, 150, 296, 74, 16)     # Last.fm and battery card on the USB screen
 
 
 class Canvas:
@@ -87,6 +88,13 @@ def wps_backdrop():
     x, y, w, h, r = CARD
     c.rrect((x, y, w, h), r, fill=HERO + (255,))
     save(c.flatten(GROUND), "wpsBackdrop.bmp")
+
+
+def usb_backdrop():
+    c = Canvas(320, 240)
+    x, y, w, h, r = USB_CARD
+    c.rrect((x, y, w, h), r, fill=HERO + (255,))
+    save(c.flatten(GROUND), "usbBackdrop.bmp")
 
 
 def miniplayer_bg():
@@ -259,6 +267,7 @@ def recolor_iconset(src, dst):
 def main():
     wps_backdrop()
     miniplayer_bg()
+    usb_backdrop()
     corner_mask(ART[2], ART[3], HERO, "wpsArtCorners.bmp")
     corner_mask(MINI_ART[2], MINI_ART[3], HERO, "art_mask.bmp")
     album_placeholder()

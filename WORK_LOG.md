@@ -6341,3 +6341,15 @@ Verified:
 Next:
 - Hardware test on the iPod: list pill redraw while scrolling, USB screen count, Quick Settings now that the runtime check matches.
 - Re-check Apple2026 on hardware too: its runtime-gated paths are now live.
+
+## 2026-12-03 (Harbour USB screen for the car)
+
+The car head unit reads the iPod as a USB drive, so the USB screen is the car view.
+
+Changed:
+- `wps/Harbour.sbs`: `%cs=21` routes to a `usb_line` info viewport and draws a dashboard: wordmark, `CONNECTED TO USB · CHARGING` eyebrow, 44px clock, date, and a hero card with battery.
+- `apps/gui/usb_screen.c`: under Harbour, core skips the stock logo and HID title and only writes the Last.fm line into `usb_line` (count taken before the USB ack). The Apple2026 labels, which compile in since the include fix, now skip lines that would leave the parent viewport; before, `Connected`/`Eject` overflowed and the simulator stopped with `set_viewport out of bounds`.
+- Fonts: `28-SpaceGrotesk-Wordmark.fnt` (ASCII to `z`) and `44-SpaceGrotesk-Clock.fnt` (ASCII to `Z`) stay under `MAX_FONT_SIZE`, so they're fully in RAM while fonts are disabled for USB. Dropped unused Space Grotesk sizes.
+- `tools/harbour_assets.py`: `usbBackdrop.bmp`.
+
+Verified: simulator screenshots of the Harbour and Apple2026 USB screens (via a temporary local hook that calls `gui_usb_screen_run`; the simulator's own USB toggle never finishes its acks, on this branch or the baseline).

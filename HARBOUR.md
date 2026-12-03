@@ -52,7 +52,13 @@ Don't also run the old Last.fm Scrobbler plugin's export: it appends to the same
 
 ## In the car
 
-The iPod connects to the head unit by USB only (AUX is for headphones), so in the car the head unit reads it as a USB drive and plays the files itself.
+The iPod connects to the head unit by USB only (AUX is for headphones), so in the car the head unit reads it as a USB drive and plays the files itself. That makes the USB screen the one you see while driving, so Harbour redraws it as a dashboard:
+
+![](docs/harbour/usb-car.png)
+
+- Big clock (follows Settings › Time & Date 12/24-hour), date, and `CONNECTED TO USB · CHARGING` while the head unit powers it.
+- A card with the headphone plays waiting for Last.fm and the battery level.
+- Everything it draws uses bitmaps or fonts small enough to stay fully in RAM (`28-SpaceGrotesk-Wordmark`, `44-SpaceGrotesk-Clock`), because Rockbox closes font files while the head unit owns the disk. Fonts that page glyphs from disk could go blank there.
 
 - Rockbox isn't playing in that mode, so those plays don't reach `/.scrobbler.log`. Car plays need a scrobbler on the head unit (for example Pano Scrobbler on Android).
 - Plays on headphones are logged as usual, and the USB screen shows how many are waiting each time you plug in.
