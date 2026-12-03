@@ -79,9 +79,9 @@ This branch starts from `apple2026-upstream-merge` (Rockpod master with the iAP 
 
 - ipod6g ATA start and end-of-transfer timeouts raised to 2 s (fewer stalls on iFlash/SD)
 - s5l87xx clock-gate updates protected from the Hold-switch tick
-- skin engine clears the whole album-art box, initialises progress-bar images
+- skin engine clears the whole album-art box, initialises progress-bar images, and redraws every conditional on a full refresh (ported by hand; fixes the previous track's cover staying on screen)
 - database ignores hidden and trash folders (macOS `._` files, `.Trashes`)
 - playback: id3 pinning and lookup races, seek-mode end, PCM restart, duplicate codec buffering, stale folder art
 - playlist: shuffle start index kept inside the playlist
 
-Left out because they conflict with Rockpod's own rework: the skin full-refresh conditional change, the usb_storage write-cache report, iAP `SetiPodStateInfo`, and the LCD-shutdown guard.
+Left out because they conflict with Rockpod's own rework: the usb_storage write-cache report, iAP `SetiPodStateInfo`, and the LCD-shutdown guard.

@@ -6362,3 +6362,12 @@ Changed:
 - `wps/Harbour.wps`: only the title scrolls; artist and album clip.
 
 Verified: uploader against a local mock Last.fm (120 plays, failure on the third batch, then resume sent the remaining 20 and cleared the log); simulator screenshot of Now Playing. The launchd agent itself needs a Mac to test.
+
+## 2026-12-03 (Port mainline skin full-refresh fix; pcm prototype)
+
+Changed:
+- `apps/gui/skin_engine/skin_render.c`: hand-port of mainline c9cdedfb. On a full refresh every conditional draws its branch, so `%?C<%Cd...>` can't leave the previous track's cover up. The fork's hidden-branch cleanup is untouched.
+- `firmware/export/pcm-internal.h`: declare `pcm_play_stop_int()` for every build (the cherry-picked mixer fix compiled it as an implicit declaration on ipod6g).
+
+Verified: simulator, a three-track folder with different embedded art; WPS and mini-player both changed cover on each skip. Hardware build compiles clean of the implicit-declaration warning.
+Note: short `Select` on the WPS opens the Lyrics plugin (Apple2026 behaviour), which is the plain title/progress screen seen in testing.

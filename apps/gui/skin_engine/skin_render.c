@@ -77,6 +77,10 @@ struct skin_draw_info {
 
 extern void sb_set_info_vp(enum screen_type screen, OFFSETTYPE(char*) label);
 
+/* True during a full refresh: the screen was cleared, so every conditional
+   redraws its branch, not only those whose value changed. */
+static bool full_refresh;
+
 typedef bool (*skin_render_func)(struct skin_element* alternator, struct skin_draw_info *info);
 bool skin_render_alternator(struct skin_element* alternator, struct skin_draw_info *info);
 
@@ -579,7 +583,7 @@ static bool skin_render_line(struct skin_element* line, struct skin_draw_info *i
                 else if (se_child->type == LINE)
                     func = skin_render_line;
 
-                if (value != last_value)
+                if (value != last_value || full_refresh)
                 {
                     info->refresh_type = SKIN_REFRESH_ALL;
                     info->force_redraw = true;
@@ -940,6 +944,7 @@ void skin_render(struct gui_wps *gwps, unsigned refresh_mode)
     bool dc_extraction_done = false;
 #endif
 
+    full_refresh = (old_refresh_mode&SKIN_REFRESH_ALL) == SKIN_REFRESH_ALL;
     for (viewport = SKINOFFSETTOPTR(skin_buffer, data->tree);
          viewport;
          viewport = SKINOFFSETTOPTR(skin_buffer, viewport->next))
@@ -1024,6 +1029,7 @@ void skin_render(struct gui_wps *gwps, unsigned refresh_mode)
          * to redraw itself */
         send_event(GUI_EVENT_NEED_UI_UPDATE, NULL);
     }
+    full_refresh = false;
     /* Restore the default viewport */
     display->set_viewport_ex(NULL, VP_FLAG_VP_SET_CLEAN);
     if (!inhibit_flush)
