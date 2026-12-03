@@ -52,8 +52,11 @@ Don't also run the old Last.fm Scrobbler plugin's export: it appends to the same
 
 ## In the car
 
-- **Car adapter mode is on by default.** Losing power from the head unit (ignition off) pauses playback; when power comes back it resumes after 5 s. Settings › System › Car Adapter Mode.
-- **If the head unit plays the iPod as a USB drive**, Rockbox's own logger can't see those plays. To keep the iPod in charge of playback (and scrobbling), set **Settings › System › USB Mode › Charge Only** and use the head unit's AUX input. Holding any button while plugging in flips the mode for that connection, so a Mac sync still works.
+The iPod connects to the head unit by USB only (AUX is for headphones), so in the car the head unit reads it as a USB drive and plays the files itself.
+
+- Rockbox isn't playing in that mode, so those plays don't reach `/.scrobbler.log`. Car plays need a scrobbler on the head unit (for example Pano Scrobbler on Android).
+- Plays on headphones are logged as usual, and the USB screen shows how many are waiting each time you plug in.
+- Car adapter mode is on by default; it only acts when the iPod itself was playing, so it's harmless in USB-drive mode.
 
 ## Upstream fixes picked up
 
